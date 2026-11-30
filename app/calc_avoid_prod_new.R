@@ -33,7 +33,73 @@ calc_avoid_prod_temp <- function(consum_bau, consum_scenario, eol_bau, eol_scena
                 dplyr::select(sector, year, lever, mt_avoid_prod))
   
   
+  #recycling rate
+  
+  delta_rr <- secondary_impacts |> 
+    mutate(mt_avoid_prod = -mt_diff_rr_only * r_yield * displacement_rate,
+           lever = "rr") |> 
+    dplyr::select(year, lever, mt_avoid_prod) |> 
+    bind_rows(secondary_impacts |> 
+                mutate(mt_avoid_prod = -mt_diff_both * r_yield * displacement_pcr,
+                       lever = "rr and pcr") |> 
+                dplyr::select(year, lever, mt_avoid_prod)) |> 
+    mutate(sector = "all_sec")
+  
+  # change in landfill and reycling collection
+  
+  delta_eol <- eol_scenario |> 
+    dplyr::select(year, mt_landfilled = mt_plastic_landfill,     # app: eol column names
+                  mt_collected_eol = mt_plastic_collected) |> 
+    left_join(eol_bau |> 
+                dplyr::select(year, mt_landfilled_bau = mt_plastic_landfill,
+                              mt_collected_bau = mt_plastic_collected), by = "year") |> 
+    mutate(mt_diff_landfill = mt_landfilled - mt_landfilled_bau,
+           mt_diff_collected = mt_collected_eol - mt_collected_bau,
+           mt_diff_recyc_rr = mt_diff_collected * r_yield,
+           sector = "all_sec") |> 
+    dplyr::select(sector, year, mt_diff_landfill, mt_diff_recyc_rr) |> 
+    pivot_longer(cols = c(mt_diff_landfill:mt_diff_recyc_rr),
+                 names_to = "lever",
+                 values_to = "mt_avoid_prod") |> 
+    mutate(lever = ifelse(lever == "mt_diff_landfill", "landfill", "recycling"))
+  
+  # secondary change in primary production due to source reduction 
+  ## only included if the total change to recycling is negative 
+  delta_recyc <- delta_eol |> 
+    filter(year > implement_year & year <= end_year & lever == "recycling") |>   # app: same window as the totals
+    summarize(mt_avoid_prod = sum(mt_avoid_prod)) |>                            # app: no group_by, always returns 1 value
+    pull(mt_avoid_prod)
+  
+  if(delta_recyc < 0){
+    delta_prim_prod <- delta_eol |> 
+      filter(lever == "recycling") |> 
+      mutate(mt_avoid_prod = -mt_avoid_prod * displacement_rate,
+             lever = "sr prim prod")
+  } else {
+    delta_prim_prod <- delta_eol |> 
+      filter(lever == "recycling") |> 
+      mutate(mt_avoid_prod = 0,
+             lever = "sr prim prod")
+  }
   
   
+  # net impact
+  net_impact <- delta_sr |> 
+    bind_rows(delta_pcr) |> 
+    bind_rows(delta_rr) |> 
+    bind_rows(delta_eol) |> 
+    bind_rows(delta_prim_prod)
+  
+  # total avoided production, landfill and recycling excluded for app display 
+  total_avoid_prod <- avoid_prod |> 
+    filter(!lever %in% c("landfill", "recycling")) |> 
+    summarize(total_avoid_prod = -sum(mt_avoid_prod)) |> 
+    pull(total_avoid_prod)
+  
+  return(list(
+    by_lever = avoid_prod,
+    total_avoid_prod = total_avoid_prod
+  ))
   
 }
+  
