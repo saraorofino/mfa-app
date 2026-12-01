@@ -1,3 +1,11 @@
+#' @title: calc secondary impacts function
+#' @param pcr_flows dataframe output from calc_pcr_flows
+#' @param eol_bau dataframe output from calc_eol_bau, end of life values from business as usual secenario
+#' @param eol_scenario dataframe output from calc_eol_scenario, end of life values from the scenario
+#' @param r_yield recycling yield, hardcoded at 0.7
+#' @param displacement_pcr displacement from post consumer recycling, hardcoded at 1
+#' @param is_scrap_consum in-state scrap consumption, hardcoded at 0.5
+#' @description calculates the secondary plastic effects
 
 
 
