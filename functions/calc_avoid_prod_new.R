@@ -90,7 +90,13 @@ calc_avoid_prod <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, 
     bind_rows(delta_eol) |> 
     bind_rows(delta_prim_prod)
   
-  # total avoided production, landfill and recycling excluded for app display 
+  # app: aggregate from implement_year + 1 to end_year (one row per lever)
+  avoid_prod <- net_impact |> 
+    filter(year > implement_year & year <= end_year) |> 
+    group_by(sector, lever) |> 
+    summarize(mt_avoid_prod = sum(mt_avoid_prod, na.rm = TRUE), .groups = "drop")
+  
+  # app: total avoided production (positive = avoided), landfill and recycling excluded
   total_avoid_prod <- avoid_prod |> 
     filter(!lever %in% c("landfill", "recycling")) |> 
     summarize(total_avoid_prod = -sum(mt_avoid_prod)) |> 

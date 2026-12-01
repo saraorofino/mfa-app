@@ -107,13 +107,13 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
       # values for policy comparison table
       total_consumption_sr = total_consumption_sr,
       total_avoid_prod_sr  = total_avoid_prod_sr,
-      total_avoid_ghg_sr = total_avoid_ghg_sr,
       total_ghg_diff_sr = total_ghg_diff_sr, # compared to BAU
       total_ghg_sr = total_ghg_sr,
       # data frames for graphing later
       consum_sr_data = consum_sr,
       eol_sr_data = eol_sr,
       wastegen_sr_data = wastegen_sr,
+      avoid_prod_sr_data = avoid_prod_sr$by_lever,   
       ghg_sr_data = ghg_sr,
       ghg_diff_sr = ghg_diff_sr
     )
