@@ -1,4 +1,8 @@
-
+#' @title calculating GHG differences / avoided GHG from scenario
+#' @param avoid_prod avoided production, df output from calc_avoid_prod
+#' @param emission_factors static dataframe of emission factors
+#' @param target_sector the target sector
+#' @description calculates the greenhouse gasses avoided from a policy intervention. based on new MFA publication repo code from Sara.
 
 # note: In the MFA publication repo, this function is named "calc_ghg", however here, it is named calc_ghg_diff to avoid duplicating the current calc_ghg function, which produces a total emissions, rather than a difference from BAU.
 
