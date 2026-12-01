@@ -90,26 +90,13 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
   
   total_consumption_sr <-  sum(consum_sr_summary$mt_plastic_sr)
   
-  # Avoided Primary Production
-  total_avoid_prod_sr <- calc_avoid_prod(consum_bau = consum_bau, 
-                                         consum_scenario = consum_sr, 
-                                         eol_bau = bau_results$eol_bau, 
-                                         eol_scenario = eol_sr, 
-                                         target_pcr=0, 
-                                         target_rr=0, 
-                                         rc_perc = NULL, 
-                                         r_yield = 0.7, 
-                                         displacement_rate = 0.8,
-                                         is_scrap_consum = 0.5) # Calculates for 1950-2050 but avoided production only happens during implement years
   
+  # Avoided Primary Production                                                
+  total_avoid_prod_sr <- avoid_prod_sr$total_avoid_prod
   
+  # Total Avoided GHG Compared to BAU                                       
+  total_ghg_diff_sr <- ghg_diff_sr$total_ghg_diff
   
-  # Summary GHG
-  
-  total_avoid_ghg_sr <- sum(ghg_sr$ghg_avoid_prim_prod$mt_co2e_avoidprod) * -1
-  
-  # Total Avoided GHG Compared to BAU
-  total_ghg_diff_sr <- sum(ghg_diff_sr$total_diff)
   
   #Total GHG emitted
   
