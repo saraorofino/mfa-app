@@ -1,7 +1,7 @@
 
 
 
-calc_avoid_prod_temp <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, secondary_impacts,
+calc_avoid_prod <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, secondary_impacts,
                             r_yield = 0.7, displacement_rate = 0.8, displacement_pcr = 1,
                             implement_year, end_year = 2050){
   
