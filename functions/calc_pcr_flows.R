@@ -1,4 +1,8 @@
-
+#' @title Calculating Post Consumer Recycled Content
+#' @param consum_scenario the consumption from the scenario, dataframe output from calc_consum_sr
+#' @param rc_perc the recycled content rate, dataframe output from calc_rc_perc
+#' @param r_yield recycling yield, hard coded default at 0.7
+#' @param is_scrap_consum in-state scrap consumption, hardcoded at 0.5
 
 calc_pcr_flows <- function(consum_scenario, rc_perc = NULL, r_yield = 0.7, is_scrap_consum = 0.5){
   
