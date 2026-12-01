@@ -70,21 +70,17 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
 
   
   # Greenhouse Gas Emissions ------------------------------------------------
+
+  # total emissions
   ghg_sr <- calc_ghg(consum_sr,
                      emission_factors,
                      eol_sr,
                      target_sector_sr,
                      implement_year_sr)
   
-  ghg_diff_sr <- calc_ghg_diff(
-    ghg_prod = ghg_sr$ghg_prod,
-    ghg_prod_bau = bau_results$ghg_bau$ghg_prod,
-    ghg_eol = ghg_sr$ghg_eol,
-    ghg_eol_bau = bau_results$ghg_bau$ghg_eol,
-    ghg_avoid_prim_prod = ghg_sr$ghg_avoid_prim_prod,
-    ghg_avoid_prim_prod_bau = bau_results$ghg_bau$ghg_avoid_prim_prod,
-    implement_year = implement_year_sr
-  )
+  ghg_diff_sr <- calc_ghg_diff(avoid_prod = avoid_prod_sr$by_lever,
+                               emission_factors = emission_factors,
+                               target_sector = target_sector_sr)
   
   # Summary Outputs List ---------------------------------------------------------
   # Plastic Consumption
