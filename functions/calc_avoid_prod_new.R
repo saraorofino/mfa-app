@@ -1,4 +1,14 @@
-
+#' @title Avoided production (updated)
+#' @param consum_bau the consumption under business as usual
+#' @param consum_scenario the consumption under the scenario, dataframe output from calc_consum_sr
+#' @param eol_bau the end of life management from business as usual, dataframe output from calc_eol_bau
+#' @param eol_scenario the end of life management under the scenario, dataframe output from calc_eol_policy
+#' @param sencondary_impacts the secondary plastic effects, dataframe output from calc_secondary_impacts
+#' @param r_yield recycling yield, hard coded default at 0.7
+#' @param displacement_rate the rate of displacement, hard coded default at 0.8
+#' @param displacement_pcr the rate of displacement from post consumer recycled materials, hard coded at 1
+#' @param implement_year the year of implementation
+#' @param end_year the year of ending
 
 
 calc_avoid_prod <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, secondary_impacts,
