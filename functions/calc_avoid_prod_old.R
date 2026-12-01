@@ -16,7 +16,7 @@
 
 
 
-calc_avoid_prod <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, target_pcr=0, target_rr=0, rc_perc = NULL, r_yield = 0.7, displacement_rate = 0.8,
+calc_avoid_prod_old <- function(consum_bau, consum_scenario, eol_bau, eol_scenario, target_pcr=0, target_rr=0, rc_perc = NULL, r_yield = 0.7, displacement_rate = 0.8,
                             is_scrap_consum = 0.5){
   
   # change from source reduction direct effect

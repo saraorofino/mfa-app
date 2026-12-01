@@ -1,5 +1,7 @@
 
 
+# note: In the MFA publication repo, this function is named "calc_ghg", however here, it is named calc_ghg_diff to avoid duplicating the current calc_ghg function, which produces a total emissions, rather than a difference from BAU.
+
 calc_ghg_diff <- function(avoid_prod,
                      emission_factors,
                      target_sector){
