@@ -10,7 +10,7 @@
 
 
 
-calc_ghg_old <- function(consum,
+calc_ghg_total <- function(consum,
                      emission_factors,
                      eol,
                      target_sector,
