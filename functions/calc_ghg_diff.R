@@ -1,93 +1,53 @@
-#' @title Calculating differences in Greenhouse Gas production
-#' @param ghg_prod Dataframe output of calc_ghg: Greenhouse gasses produced by production/consumption under the custom policy scenario. 
-#' @param ghg_prod_bau Dataframe output of calc_ghg: Dataframe output of calc_ghg: Greenhouse gasses produced by production/consumption under the business as usual scenario
-#' @param ghg_eol Dataframe output of calc_ghg: Greenhouse gasses produced by end of life treatment (landfill, recycling, and incineration) under the custom policy scenario.
-#' @param ghg_eol_bau Dataframe output of calc_ghg: Greenhouse gasses produced by end of life treatment (landfill, recycling, and incineration) under the business as usual scenario.
-#' @param ghg_avoid_prim_prod Dataframe output of calc_ghg: Greenhouses gasses avoided by the displacement of primary production due to recycling output under the custom policy scenario. Output as a negative number.
-#' @param ghg_avoid_prim_prod_bau Dataframe output of calc_ghg: Dataframe output of calc_ghg: Greenhouses gasses avoided by the displacement of primary production due to recycling output under the business as usual scenario. Output as a negative number.
-#' @description
-#' This function calculates cummulative total greenhouse gas produced under the categories production/consumption, end of life treatments, as well as the avoided greenhouse gasses due to displacement of primary production (negative values). Calculates the difference in greenhouse gas produced under these categories between the business as usual and custom policy scenarios.
-#' @return A summary data frame with columns for the total greenhouse gases (in MtCO2e) produced by production, end of life (eol), and avoided primary production (a negative value). Also contains the difference in greenhouse gasses produced by these 3 categories, and the cummulative difference in greenhouses gasses produced across all 3 categories.
+#' @title calculating GHG differences / avoided GHG from scenario
+#' @param avoid_prod avoided production, df output from calc_avoid_prod
+#' @param emission_factors static dataframe of emission factors
+#' @param target_sector the target sector
+#' @description calculates the greenhouse gasses avoided from a policy intervention. based on new MFA publication repo code from Sara.
 
+# note: In the MFA publication repo, this function is named "calc_ghg", however here, it is named calc_ghg_diff to avoid duplicating the current calc_ghg function, which produces a total emissions, rather than a difference from BAU.
 
-calc_ghg_diff <- function(ghg_prod,
-                          ghg_prod_bau,
-                          ghg_eol,
-                          ghg_eol_bau,
-                          ghg_avoid_prim_prod,
-                          ghg_avoid_prim_prod_bau,
-                          implement_year){
+calc_ghg_diff <- function(avoid_prod,
+                     emission_factors,
+                     target_sector){
   
-  #filtering after implement year so that way it only calculates differences after implementation
-
-  ghg_prod <- ghg_prod |>
-    filter(year > implement_year)
+  # part 1: emission factors for each type of avoided production -----------------------------------
+  both_vprod_conv <- emission_factors |> 
+    filter(type == 'both' & sector == target_sector) |> 
+    pull(emission_factor)
   
-  ghg_prod_bau <- ghg_prod_bau |>
-    filter(year > implement_year)
+  v_prod_ef <- emission_factors |> 
+    filter(type == 'virgin' & sector == target_sector) |> 
+    pull(emission_factor) 
   
-  ghg_eol <- ghg_eol |>
-    filter(year > implement_year)
+  landfill_ef <- emission_factors |> 
+    filter(sector == 'landfill') |> 
+    pull(emission_factor)
   
-  ghg_eol_bau <- ghg_eol_bau |>
-    filter(year > implement_year)
+  recyc_ef <- emission_factors |> 
+    filter(sector == 'recycling') |> 
+    pull(emission_factor)
   
-  ghg_avoid_prim_prod <- ghg_avoid_prim_prod |>
-    filter(year > implement_year)
+  oos_ef <- v_prod_ef + landfill_ef - recyc_ef
+  is_ef <- v_prod_ef - recyc_ef
   
-  ghg_avoid_prim_prod_bau <- ghg_avoid_prim_prod_bau |>
-    filter(year > implement_year)
+  # build on df of the efs for each lever 
+  efs <- data.frame(lever = c('sr', 'pcr_is', 'pcr_oos', 'rr', 'rr and pcr', 'sr prim prod', 'landfill', 'recycling'),
+                    emission_factor = c(both_vprod_conv, is_ef, oos_ef, rep(v_prod_ef, 3), landfill_ef, recyc_ef))
   
-
-# part 1: ghg from production ---------------------------------------------
-
-  ghg_prod_diff <- ghg_prod |> #feed in 'byo'
-    filter(sector != 'all_sec') |>
-    left_join(ghg_prod_bau |> 
-                filter(sector != 'all_sec'),
-              by = c('year', 'sector'),
-              suffix = c("", "_bau")) |>  
-    select(c(year, starts_with('mt_co2e'))) |> 
-    summarize(ghg_prod_total = sum(mt_co2e_prod),
-              ghg_prod_total_bau = sum(mt_co2e_prod_bau),
-              ghg_prod_total_diff = ghg_prod_total_bau - ghg_prod_total) 
+  # part 2: calculating a total ghg ------------------------
+  ghg <- avoid_prod |> 
+    left_join(efs, by = "lever") |> 
+    mutate(mt_co2e = mt_avoid_prod * emission_factor) |> 
+    dplyr::select(sector, lever, mt_co2e)   # app: no year column, already aggregated
   
-
-# part 2: ghg from end of life --------------------------------------------
-
-  ghg_eol_diff <- ghg_eol |>  
-    left_join(ghg_eol_bau,
-              by = 'year',
-              suffix = c("","_bau")) |> 
-    select(c(year, starts_with('mt_co2e'))) |> 
-    summarize(ghg_eol_total = sum(mt_co2e_eol),
-              ghg_eol_total_bau = sum(mt_co2e_eol_bau),
-              ghg_eol_total_diff = ghg_eol_total_bau - ghg_eol_total)
+  # app: total ghg change (positive = emissions reduced), matches the get_arrow_icon() convention
+  total_ghg_diff <- ghg |> 
+    summarize(total_ghg_diff = -sum(mt_co2e, na.rm = TRUE)) |> 
+    pull(total_ghg_diff)
   
-
-# part 3: ghg from avoided primary production -----------------------------
-
-  ghg_prim_prod_diff <- ghg_avoid_prim_prod |> 
-    left_join(ghg_avoid_prim_prod_bau,
-              by = 'year',
-              suffix = c("","_bau")) |> 
-    select(c(year, starts_with('mt_co2e'))) |> 
-    summarize(ghg_avoid_prim_prod_total = sum(mt_co2e_avoidprod),
-              ghg_avoid_prim_prod_total_bau = sum(mt_co2e_avoidprod_bau),
-              ghg_avoid_prim_prod_total_diff = ghg_avoid_prim_prod_total_bau - ghg_avoid_prim_prod_total
-    )
-  
-
-
-# part 4: combine all 3 _diff summary dataframes --------------------------
-
-  ghg_diff <- bind_cols(
-    ghg_prod_diff,
-    ghg_eol_diff,
-    ghg_prim_prod_diff
-  ) |> 
-    mutate(total_diff = ghg_prod_total_diff + ghg_eol_total_diff + ghg_avoid_prim_prod_total_diff )
-  
-  return(ghg_diff)  
+  return(list(
+    by_lever = ghg,
+    total_ghg_diff = total_ghg_diff
+  ))
   
 }

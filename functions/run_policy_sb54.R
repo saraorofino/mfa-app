@@ -51,72 +51,70 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
                               target_sect = target_sector)
   
 
+  # Avoided Primary Production ----------------------------------------------  
+  pcr_flows_sb54 <- calc_pcr_flows(consum_scenario = consum_sb54,
+                                   rc_perc = NULL,           # no recycled content target
+                                   r_yield = 0.7,
+                                   is_scrap_consum = 0.5)
+  
+  secondary_impacts_sb54 <- calc_secondary_impacts(pcr_flows = pcr_flows_sb54,
+                                                   eol_bau = bau_results$eol_bau,
+                                                   eol_scenario = eol_sb54,
+                                                   r_yield = 0.7,
+                                                   displacement_pcr = 1,
+                                                   is_scrap_consum = 0.5)
+  
+  avoid_prod_sb54 <- calc_avoid_prod(consum_bau = consum_bau,
+                                     consum_scenario = consum_sb54,
+                                     eol_bau = bau_results$eol_bau,
+                                     eol_scenario = eol_sb54,
+                                     secondary_impacts = secondary_impacts_sb54,
+                                     r_yield = 0.7,
+                                     displacement_rate = 0.8,
+                                     displacement_pcr = 1,
+                                     implement_year = implement_year)
+  
   
 # ghg ---------------------------------------------------------------------
 
-
-
+  # total emitted
   ghg_sb54 <- calc_ghg(consum_sb54,
-                     emission_factors,
-                     eol_sb54,
-                     target_sector,
-                     implement_year)
+                       emission_factors,
+                       eol_sb54,
+                       target_sector,
+                       implement_year)
   
-  ghg_diff_sb54 <- calc_ghg_diff(
-                            ghg_prod = ghg_sb54$ghg_prod,
-                            ghg_prod_bau = bau_results$ghg_bau$ghg_prod,
-                            ghg_eol =ghg_sb54$ghg_eol,
-                            ghg_eol_bau = bau_results$ghg_bau$ghg_eol,
-                            ghg_avoid_prim_prod = ghg_sb54$ghg_avoid_prim_prod,
-                            ghg_avoid_prim_prod_bau = bau_results$ghg_bau$ghg_avoid_prim_prod,
-                            implement_year = implement_year)
+  # change compared to BAU                                                    
+  ghg_diff_sb54 <- calc_ghg_diff(avoid_prod = avoid_prod_sb54$by_lever,
+                                 emission_factors = emission_factors,
+                                 target_sector = target_sector)
 
 # Summary Output List ---------------------------------------------------------------
 
   # consumption 
-  
   consum_sb54_summary <- consum_sb54 |>
     filter(sector == 'all_sec') |>
     filter(year > implement_year) 
   
   total_consumption_sb54 <-  sum(consum_sb54_summary$mt_plastic_sr)
   
-  #avoided primary production 
+  #avoided primary production                                                 # CHANGED
+  total_avoid_prod_sb54 <- avoid_prod_sb54$total_avoid_prod
   
-  total_avoid_prod_sb54 <- calc_avoid_prod(consum_bau = consum_bau, 
-                                           consum_scenario = consum_sb54, 
-                                           eol_bau = bau_results$eol_bau, 
-                                           eol_scenario = eol_sb54, 
-                                           target_pcr= 0, 
-                                           target_rr= target_rr, 
-                                           rc_perc = NULL, 
-                                           r_yield = 0.7, 
-                                           displacement_rate = 0.8,
-                                           is_scrap_consum = 0.5)
-  
-  
-  # ghg summary
-  
-  total_avoid_ghg_sb54 <- ghg_sb54$ghg_avoid_prim_prod |>
-    filter(year > implement_year) |>
-    pull(mt_co2e_avoidprod) |>
-    sum(na.rm = TRUE) * -1
-  
-  # Avoided GHG Compared to BAU 
-  total_ghg_diff_sb54 <-  sum(ghg_diff_sb54$total_diff)
+  # Avoided GHG Compared to BAU                                                # CHANGED
+  total_ghg_diff_sb54 <- ghg_diff_sb54$total_ghg_diff
   
   #returning list of outputs
-  
   return(
     list(
       # values for policy comparison table
       total_consumption_sb54 = total_consumption_sb54,
       total_avoid_prod_sb54  = total_avoid_prod_sb54,
-      total_avoid_ghg_sb54 = total_avoid_ghg_sb54,
       total_ghg_diff_sb54 = total_ghg_diff_sb54, # Avoided Compared to BAU 
       # data frames for graphing later
       consum_sb54_data = consum_sb54,
       eol_sb54_data = eol_sb54,
+      avoid_prod_sb54_data = avoid_prod_sb54$by_lever,   # NEW
       ghg_sb54_data = ghg_sb54,
       ghg_diff_sb54 = ghg_diff_sb54
     )
