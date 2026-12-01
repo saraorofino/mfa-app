@@ -10,7 +10,7 @@
 #' @return A summary data frame with columns for the total greenhouse gases (in MtCO2e) produced by production, end of life (eol), and avoided primary production (a negative value). Also contains the difference in greenhouse gasses produced by these 3 categories, and the cummulative difference in greenhouses gasses produced across all 3 categories.
 
 
-calc_ghg_diff <- function(ghg_prod,
+calc_ghg_diff_old <- function(ghg_prod,
                           ghg_prod_bau,
                           ghg_eol,
                           ghg_eol_bau,

@@ -1,6 +1,6 @@
 
 
-calc_ghg <- function(avoid_prod,
+calc_ghg_diff <- function(avoid_prod,
                      emission_factors,
                      target_sector){
   
