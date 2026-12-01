@@ -1427,7 +1427,7 @@ server <- function(input, output, session) {
       style = "font-size: 40px; font-weight: bold;font-family: 'Epilogue', serif;",
       format(round(
         bau_results()$ghg_bau$ghg_prod |>
-          filter(year >= 2025) |>
+          filter(year >= 2025, sector == "all_sec") |>
           pull(mt_co2e_prod) |>
           sum(na.rm = TRUE)
       )))
@@ -1800,7 +1800,7 @@ server <- function(input, output, session) {
   })
   
   output$rc_ghg_diff <- renderUI({
-    val <- sum(rc_results()$total_avoid_ghg_rc, na.rm =TRUE)
+    val <- sum(rc_results()$total_ghg_diff_rc, na.rm =TRUE)
     req(val)
     tagList(
       div(
@@ -2425,7 +2425,7 @@ server <- function(input, output, session) {
     switch(policy_code,
            sr   = policy_data$total_ghg_diff_sr,
            rr   = policy_data$total_ghg_diff_rr,
-           rc   = policy_data$total_avoid_ghg_rc, #uses different calculation, ghg saved from displacement of virgin plastics
+           rc   = policy_data$total_ghg_diff_rc,
            sb54 = policy_data$total_ghg_diff_sb54,
            comp = policy_data$total_ghg_diff_comp
     )
