@@ -35,28 +35,23 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
 
 # Waste Management --------------------------------------------------------
 
-
-
-# end of life
-
-
+  pcr_flows_sb54 <- calc_pcr_flows(consum_scenario = consum_sb54,
+                                   rc_perc = NULL,           # no recycled content target
+                                   r_yield = 0.7,
+                                   is_scrap_consum = 0.5)
   
   eol_sb54 <- calc_eol_policy(target_year = target_year, 
                               implement_year = implement_year,  
                               target_rr = target_rr,  
                               wastegen = wastegen_sb54, 
                               bau_eol = bau_results$eol_bau, 
+                              pcr_flows = pcr_flows_sb54,
                               incineration = incineration, 
                               r_yield = 0.7, 
                               target_sect = target_sector)
   
 
   # Avoided Primary Production ----------------------------------------------  
-  pcr_flows_sb54 <- calc_pcr_flows(consum_scenario = consum_sb54,
-                                   rc_perc = NULL,           # no recycled content target
-                                   r_yield = 0.7,
-                                   is_scrap_consum = 0.5)
-  
   secondary_impacts_sb54 <- calc_secondary_impacts(pcr_flows = pcr_flows_sb54,
                                                    eol_bau = bau_results$eol_bau,
                                                    eol_scenario = eol_sb54,

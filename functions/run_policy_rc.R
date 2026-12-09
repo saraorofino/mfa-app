@@ -33,25 +33,23 @@ run_policy_rc <- function(params, bau_results, incineration, consum_bau, bau_rr_
   wastegen_rc <- calc_wastegen(lifetimes, consum_rc)
   
   # Waste Management  ------------------------------------------------------------
-  
-
+  pcr_flows_rc <- calc_pcr_flows(consum_scenario = consum_rc,
+                                 rc_perc = rc_perc,
+                                 r_yield = 0.7,
+                                 is_scrap_consum = 0.5)
   
   eol_rc <- calc_eol_policy(target_year = target_year_rc, 
                             implement_year = implement_year_rc,  
                             target_rr = 0,  #will use BAU's recycling rate
                             wastegen = wastegen_rc, 
                             bau_eol = bau_results$eol_bau, 
+                            pcr_flows = pcr_flows_rc,
                             incineration = incineration, 
                             r_yield = 0.7, 
                             target_sect = target_sector_rc)
   
 
   # Avoided Primary Production ---------------------------------------------- 
-  pcr_flows_rc <- calc_pcr_flows(consum_scenario = consum_rc,
-                                 rc_perc = rc_perc,
-                                 r_yield = 0.7,
-                                 is_scrap_consum = 0.5)
-  
   secondary_impacts_rc <- calc_secondary_impacts(pcr_flows = pcr_flows_rc,
                                                  eol_bau = bau_results$eol_bau,
                                                  eol_scenario = eol_rc,

@@ -66,24 +66,23 @@ wastegen_comp <- calc_wastegen(lifetimes, consum_comp)
 
 # Waste Management --------------------------------------------------------
 
-
-
-       
+pcr_flows_comp <- calc_pcr_flows(consum_scenario = consum_comp,
+                                 rc_perc = rc_perc_comp,
+                                 r_yield = 0.7,
+                                 is_scrap_consum = is_scrap_consump)
 
 eol_comp <- calc_eol_policy(target_year = target_year_rr, 
                             implement_year = implement_year_rr,  
                             target_rr = policy_rate_rr,  
                             wastegen = wastegen_comp, 
                             bau_eol = bau_results$eol_bau, 
+                            pcr_flows = pcr_flows_comp,
                             incineration = incineration, 
                             r_yield = 0.7, 
                             target_sect = target_sector_rr) #using rr for targets, as implement, target year used for recycling calculations
 
 # Avoided Primary Production ----------------------------------------------  
-pcr_flows_comp <- calc_pcr_flows(consum_scenario = consum_comp,
-                                 rc_perc = rc_perc_comp,
-                                 r_yield = 0.7,
-                                 is_scrap_consum = is_scrap_consump)
+
 
 secondary_impacts_comp <- calc_secondary_impacts(pcr_flows = pcr_flows_comp,
                                                  eol_bau = bau_results$eol_bau,

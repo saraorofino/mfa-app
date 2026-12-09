@@ -11,7 +11,7 @@
 
 
 
-calc_eol_policy <- function(target_year, implement_year, target_rr, wastegen, bau_eol, incineration, r_yield = 0.7, target_sect){
+calc_eol_policy <- function(target_year, implement_year, target_rr, wastegen, bau_eol, pcr_flows, incineration, r_yield = 0.7, target_sect){
   
   # comparison rate in 2050
   rate2050 <- bau_eol |> 
@@ -36,12 +36,19 @@ calc_eol_policy <- function(target_year, implement_year, target_rr, wastegen, ba
     )
   
   # apply rr for target sector, summarize amt collected by year
+  ## compare to amount collected from PCR and select the highest (required if pcr levers are used)
   annual_amt_collected <- wastegen |> 
-    left_join(rr |> 
-                dplyr::select(sector, year, rr_multiplier), by = c('sector', 'year')) |> 
-    mutate(mt_plastic_collected = ifelse(!is.na(rr_multiplier), mt_plastic_wastegen * rr_multiplier, 0)) |> 
-    group_by(year) |> 
-    summarize(mt_plastic_collected = sum(mt_plastic_collected), .groups="drop")
+      filter(sector != "all_sec") |> 
+      left_join(rr |> 
+                  dplyr::select(sector, year, rr_multiplier), by = c('sector', 'year')) |> 
+      mutate(mt_collected_eol = ifelse(!is.na(rr_multiplier), mt_plastic_wastegen * rr_multiplier, 0)) |> 
+      left_join(pcr_flows |> 
+                  dplyr::select(year, sector, mt_collected_pcr_is), by = c("year", "sector")) |> 
+      # BYO Waste Man W--required for landfill/recycling calculations
+      mutate(mt_plastic_collected = pmax(mt_collected_eol, mt_collected_pcr_is)) |> 
+      group_by(year) |> 
+      summarize(mt_plastic_collected = sum(mt_plastic_collected), .groups="drop")
+  
   
   # annual amts by fate all sectors
   annual_eol <- wastegen |> 
