@@ -33,33 +33,49 @@ run_policy_rc <- function(params, bau_results, incineration, consum_bau, bau_rr_
   wastegen_rc <- calc_wastegen(lifetimes, consum_rc)
   
   # Waste Management  ------------------------------------------------------------
-  
-
+  pcr_flows_rc <- calc_pcr_flows(consum_scenario = consum_rc,
+                                 rc_perc = rc_perc,
+                                 r_yield = 0.7,
+                                 is_scrap_consum = 0.5)
   
   eol_rc <- calc_eol_policy(target_year = target_year_rc, 
                             implement_year = implement_year_rc,  
                             target_rr = 0,  #will use BAU's recycling rate
                             wastegen = wastegen_rc, 
                             bau_eol = bau_results$eol_bau, 
+                            pcr_flows = pcr_flows_rc,
                             incineration = incineration, 
                             r_yield = 0.7, 
                             target_sect = target_sector_rc)
   
 
+  # Avoided Primary Production ---------------------------------------------- 
+  secondary_impacts_rc <- calc_secondary_impacts(pcr_flows = pcr_flows_rc,
+                                                 eol_bau = bau_results$eol_bau,
+                                                 eol_scenario = eol_rc,
+                                                 r_yield = 0.7,
+                                                 displacement_pcr = 1,
+                                                 is_scrap_consum = 0.5)
+  
+  avoid_prod_rc <- calc_avoid_prod(consum_bau = consum_bau,
+                                   consum_scenario = consum_rc,
+                                   eol_bau = bau_results$eol_bau,
+                                   eol_scenario = eol_rc,
+                                   secondary_impacts = secondary_impacts_rc,
+                                   r_yield = 0.7,
+                                   displacement_rate = 0.8,
+                                   displacement_pcr = 1,
+                                   implement_year = implement_year_rc)
   
   
   # Greenhouse Gas Emissions ------------------------------------------------
+  # total emitted (Emitted summary box)
   ghg_rc <- calc_ghg(consum_rc, emission_factors, eol_rc, target_sector_rc, implement_year_rc) 
   
-  ghg_diff_rc <- calc_ghg_diff(
-    ghg_prod = ghg_rc$ghg_prod,
-    ghg_prod_bau = bau_results$ghg_bau$ghg_prod,
-    ghg_eol = ghg_rc$ghg_eol,
-    ghg_eol_bau = bau_results$ghg_bau$ghg_eol,
-    ghg_avoid_prim_prod = ghg_rc$ghg_avoid_prim_prod,
-    ghg_avoid_prim_prod_bau = bau_results$ghg_bau$ghg_avoid_prim_prod,
-    implement_year = implement_year_rc
-  )
+  # change compared to BAU                                                     
+  ghg_diff_rc <- calc_ghg_diff(avoid_prod = avoid_prod_rc$by_lever,
+                               emission_factors = emission_factors,
+                               target_sector = target_sector_rc)
   
   # Summary Outputs List ---------------------------------------------------------
   # Plastic Consumption 
@@ -67,46 +83,35 @@ run_policy_rc <- function(params, bau_results, incineration, consum_bau, bau_rr_
     filter(sector == 'all_sec') |>
     filter(year >= implement_year_rc) # Totals only for implement year on 
   
+ 
+  
   total_consumption_rc <-  sum(consum_rc_summary$mt_plastic_bau)
   
-  # Avoided Primary Production 
-  total_avoid_prod_rc <- calc_avoid_prod(consum_bau = consum_bau, 
-                                         consum_scenario = consum_rc, 
-                                         eol_bau = bau_results$eol_bau, 
-                                         eol_scenario = eol_rc, 
-                                         target_pcr= target_rc, 
-                                         target_rr=0, 
-                                         rc_perc = rc_perc, 
-                                         r_yield = 0.7, 
-                                         displacement_rate = 0.8,
-                                         is_scrap_consum = 0.5)
+  # Avoided Primary Production                                               
+  total_avoid_prod_rc <- avoid_prod_rc$total_avoid_prod
   
-  # Total avoided ghg without BAU
-  
-  total_avoid_ghg_rc <- sum(ghg_rc$ghg_avoid_prim_prod$mt_co2e_avoidprod) * -1
-  
-  # Total avoided GHG compared to BAU
-  total_ghg_diff_rc <- sum(ghg_diff_rc$total_diff)
+  # Total avoided GHG compared to BAU                                          
+  total_ghg_diff_rc <- ghg_diff_rc$total_ghg_diff
   
   # total ghg
   total_ghg_rc <- ghg_rc$ghg_total
     
-    return(
-      list(
-        # values for policy comparison
-        total_consumption_rc = total_consumption_rc,
-        total_avoid_prod_rc  = total_avoid_prod_rc,
-        total_avoid_ghg_rc = total_avoid_ghg_rc,
-        total_ghg_diff_rc = total_ghg_diff_rc, # compared to BAU
-        total_ghg_rc = total_ghg_rc,
-        # data frames for graphing later
-        consum_rc_data = consum_rc,
-        wastegen_rc_data = wastegen_rc,
-        eol_rc_data = eol_rc,
-        ghg_rc_data = ghg_rc,
-        ghg_diff_rc = ghg_diff_rc
-      )
+  return(
+    list(
+      # values for policy comparison
+      total_consumption_rc = total_consumption_rc,
+      total_avoid_prod_rc  = total_avoid_prod_rc,
+      total_ghg_diff_rc = total_ghg_diff_rc, # compared to BAU
+      total_ghg_rc = total_ghg_rc,
+      # data frames for graphing later
+      consum_rc_data = consum_rc,
+      wastegen_rc_data = wastegen_rc,
+      eol_rc_data = eol_rc,
+      avoid_prod_rc_data = avoid_prod_rc$by_lever,   # NEW
+      ghg_rc_data = ghg_rc,
+      ghg_diff_rc = ghg_diff_rc
     )
+  )
   
 }
 
