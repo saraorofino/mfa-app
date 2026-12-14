@@ -15,17 +15,29 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
   baseline_year_sr  <- 2023
   target_sector <- 'pack' #assuming all have same target sector
 
-
 # Consumption -------------------------------------------------------------
 
-  consum_sb54 <- calc_consum_sr(
-    consum_bau,
-    target_year,
-    target_sr,
-    target_sector,
-    baseline_year_sr,
-    implement_year
-  )
+ # consum_sb54 <- calc_consum_sr( 
+    #consum_bau,
+   # target_year,
+   # target_sr,
+  #  target_sector,
+  #  baseline_year_sr,
+  #  implement_year
+#  )
+  
+  consum_sb54  <- calc_consum_sr( # new inputs updated here to reflect function changes in calc_consum_sr
+  consum_bau = consum_bau, 
+  target_sr = target_sr, 
+  target_year_sr = target_year, 
+  target_sector_sr = target_sector,
+  baseline_year_sr = baseline_year_sr,
+  implement_year_sr = implement_year,
+  linear_model = FALSE,  # updated to include interim target inputs 
+  interim_tar1= 0.1,
+  interim_yr1= 2027, 
+  interim_tar2=0.2,
+  interim_yr2= 2030)
   
   
 

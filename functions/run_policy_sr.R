@@ -26,10 +26,6 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
     baseline_year_sr = baseline_year_sr,
     implement_year_sr = implement_year_sr,
     linear_model = TRUE
-   # interim_tar1=NULL,
-   # interim_yr1=NULL, 
-   # interim_tar2=NULL,
-   # interim_yr2=NULL
   )
   
   

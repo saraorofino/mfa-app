@@ -53,8 +53,8 @@ calc_consum_sr <- function(consum_bau,
           # before implementation year 
           year <= implement_year_sr ~ 1
         )) |> 
-      mutate(mt_plastic_scenario = ifelse(sector == target_sector_sr& year > implement_year_sr, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
-      dplyr::select(year, sector, mt_plastic_scenario)
+      mutate(mt_plastic_sr = ifelse(sector == target_sector_sr& year > implement_year_sr, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
+      dplyr::select(year, sector, mt_plastic_sr)
   }
   
   ## basic linear model for sensitivity analysis
