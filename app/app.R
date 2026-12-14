@@ -325,7 +325,7 @@ ui <- page_navbar(
     br(), 
     h5("The model assesses three policy strategies, both separately and combined:", tags$strong("source reduction, recycling rate, and recycled content mandates.")),
     br(), br(),
-    a(href = "https://www.scienceforconservation.org/assets/downloads/CA_Plastic_Use_TNC_2025.pdf",
+    a(href = "https://doi.org/10.1016/j.resconrec.2026.109248",
       target = "_blank", class = "btn btn-custom ", "For detailed methodology, read the full report here.")),
   
   ## The Problem  ------------------------------------------------------------
@@ -1244,7 +1244,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
     h6(
       tags$ol(
         style = "margin-left: 20px;",
-        tags$li("Geyer, Roland, Jenna R. Jambeck, and Kara Lavender Law. “Production, Use, and Fate of All Plastics Ever Made.” Science Advances 3, no. 7 (2017): e1700782. https://doi.org/10.1126/sciadv.1700782."),
+        tags$li("Geyer, Roland, Jenna R. Jambeck, and Kara Lavender Law. “Production, Use, and Fate of All Plastics Ever Made.” Science Advances 3, no. 7 (2017): e1700782. https://doi.org/10.1016/j.resconrec.2026.109248."),
         tags$li("Landrigan, P.J., et al, 2023. The Minderoo-Monaco Commission on Plastics and Human Health. Annals of Global Health 89, 23. https://doi.org/10.5334/aogh.4056"),
         tags$li("Verma, R., Vinoda, K.S., Papireddy, M., Gowda, A.N.S., 2016. Toxic Pollutants from Plastic Waste - A Review. Procedia Environmental Sciences, Waste Management for Resource Utilisation 35, 701–708. https://doi.org/10.1016/j.proenv.2016.07.069"),
         tags$li("Jenner, Lauren C., et al. “Detection of microplastics in human lung tissue using μFTIR spectroscopy.” Science of the Total Environment 831 (2022): 154907."),
