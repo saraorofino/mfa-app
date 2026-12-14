@@ -10,62 +10,75 @@
 
 
 calc_consum_sr <- function(consum_bau, 
-                           target_year_sr, 
-                           target_sr, 
-                           target_sector_sr,
-                           baseline_year_sr,
-                           implement_year_sr) {
+                           target, 
+                           target_year, 
+                           interim_tar1=NULL,
+                           interim_yr1=NULL, 
+                           interim_tar2=NULL,
+                           interim_yr2=NULL,
+                           target_sect,
+                           baseline_year,
+                           implement_year,
+                           linear_model) {
   
   # calculating the baseline sector value -----------------------------------
   
   baseline_sec_value <- consum_bau |> 
-    filter(year == (baseline_year_sr), sector == target_sector_sr) |> 
+    filter(year == (baseline_year), sector == target_sect) |> 
     pull(mt_plastic_bau) 
   
   
-  # calculating the reduction multiplier ------------------------------------
+  # per sector consumption  ------------------------------------------------
   
-  consum_sr <- consum_bau |> 
-    mutate(
-      reduction_multiplier = ifelse(
-        year <= target_year_sr,
-        (1 - target_sr * (year - implement_year_sr) / (target_year_sr - implement_year_sr)), 
-        (1 - target_sr)
-      )
-    ) |> 
+  ## interim targets for main analysis
+  if(linear_model==FALSE){
     
-    # calculating per sector consumption -----------------------------------------------
+    consum_sr <- consum_bau |> 
+      filter(sector != "all_sec") |> 
+      mutate(
+        reduction_multiplier = case_when(
+          # after target year is reached 
+          year > target_year ~ 1-target,
+          # between interim target yr 2 and target year
+          year > interim_yr2 & year <= target_year ~ 1 - (interim_tar2 + ((target - interim_tar2)/ (target_year - interim_yr2)) * (year - interim_yr2)),
+          # between interim target yr 1 and 2 
+          year > interim_yr1 & year <= interim_yr2 ~ 1 - (interim_tar1 + ((interim_tar2 - interim_tar1)/(interim_yr2 - interim_yr1)) * (year - interim_yr1)),
+          # between implementation year and interim target yr1
+          year > implement_year & year <= interim_yr1 ~ 1 - (interim_tar1/ (interim_yr1 - implement_year)) * (year - implement_year),
+          # before implementation year 
+          year <= implement_year ~ 1
+        )) |> 
+      mutate(mt_plastic_scenario = ifelse(sector == target_sect & year > implement_year, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
+      dplyr::select(year, sector, mt_plastic_scenario)
+  }
   
-  
-  
-  mutate(
-    mt_plastic_sr = case_when(
-      sector == target_sector_sr & year > implement_year_sr & target_sr == 0 ~ mt_plastic_bau,
-      sector == target_sector_sr & year > implement_year_sr ~ baseline_sec_value * reduction_multiplier,
-      TRUE ~ mt_plastic_bau
-    )
-  ) |> 
-    select(-mt_plastic_bau, -reduction_multiplier)
-  
+  ## basic linear model for sensitivity analysis
+  if(linear_model==TRUE){
+    
+    consum_sr <- consum_bau |> 
+      filter(sector != "all_sec") |> 
+      mutate(reduction_multiplier = case_when (
+        year > target_year ~ 1-target,
+        year > implement_year & year <= target_year ~ (1 - target * (year - implement_year) / (target_year - implement_year)),
+        year <= implement_year ~ 1
+      )) |>
+      mutate(mt_plastic_scenario = ifelse(sector == target_sect & year > implement_year, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
+      dplyr::select(year, sector, mt_plastic_scenario)
+    
+  }
   
   # calculating yearly totals across all sectors ----------------------------
-  
-  # removing existing BAU all_sec rows to recalculate all_sec totals per policy
-  consum_sr <- consum_sr |> 
-    filter(sector != "all_sec")  
-   
   all_sec <- consum_sr |>  #calculating the totals per year to later bind with full dataframe
     group_by(year) |> 
     summarize(
       sector = "all_sec",
-     mt_plastic_sr = sum(mt_plastic_sr),
+      mt_plastic_scenario = sum(mt_plastic_scenario),
       .groups = "drop")
   
-  consum_sr <- bind_rows(consum_sr, all_sec) |> 
+  combine_consum <- consum_sr |> 
+    bind_rows(all_sec) |> 
     arrange(desc(year), sector == "all_sec", sector)
   
-  return(consum_sr)
+  return(combine_consum)
   
 }
-
-
