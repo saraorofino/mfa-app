@@ -969,6 +969,12 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
               "Mandates a 25% source reduction relative to the 2023 baseline year and a 65% recycling rate, for packaging by 2032."
             ),
             tags$li(
+              "Interim targets for source reduction: 10% by 2027 and 20% by 2030."
+            ),
+            tags$li(
+              "Interim targets for recycling rate: 30% by 2028 and 40% by 2030."
+            ),
+            tags$li(
               "Protects and restores lands, waters and communities most impacted by plastic pollution by requiring producers to pay $5 billion into an environmental mitigation fund."
             ),
             tags$li(
@@ -1213,7 +1219,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
   nav_panel(
     "About",
     h2("Plastic Policy Imact Model"),
-    h6("An app for comparing plastic policy impacts based on the ", a(href = " https://www.scienceforconservation.org/assets/downloads/CA_Plastic_Use_TNC_2025.pdf", target = "_blank", "Geyer et al. (2025)."), "model without running code."),
+    h6("An app for comparing plastic policy impacts based on the ", a(href = "https://doi.org/10.1016/j.resconrec.2026.109248", target = "_blank", "Geyer et al. (2025)."), "model without running code."),
     h4( "Report citation"),
     h6("Roland Geyer, Sara Orofino, Eleanor Thomas, and Darcy Bradley (2025) Policy is Essential to Curb Plastic Pollution: The example of California’s Senate Bill 54. The Nature Conservancy, San Francisco, California, USA."),
     br(),
