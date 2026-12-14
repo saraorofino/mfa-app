@@ -6,7 +6,7 @@
 #' @param interim_yr1 The year the first interim target should be met. 
 #' @param interim_tar2 percent reduction goal for SB 54 interim target 2. 20% for SR and 40% for RR in CA SB54.
 #' @param interim_yr2 The year the second interim target should be met. 
-#' @param target_sect_sr The sector which will be the target of the source reduction policy.
+#' @param target_sector_sr The sector which will be the target of the source reduction policy.
 #' @param baseline_year_sr The baseline year of consumption under business as usual. Used to pull consumption value for source reduction
 #' @param implement_year_sr The year of implementation of the source reduction policy. Reduction multipliers will be used in the following year, and baseline consumption will be pulled from the year prior.
 #' @param linear_model Allows SB54 to run comparisons between interim targets when TRUE. FALSE for all other uses. 
@@ -17,19 +17,19 @@
 calc_consum_sr <- function(consum_bau, 
                            target_sr, 
                            target_year_sr, 
+                           target_sector_sr,
+                           baseline_year_sr,
+                           implement_year_sr,
+                           linear_model,  # updated to include interim target inputs 
                            interim_tar1=NULL,
                            interim_yr1=NULL, 
                            interim_tar2=NULL,
-                           interim_yr2=NULL,
-                           target_sect_sr,
-                           baseline_year_sr,
-                           implement_year_sr,
-                           linear_model) {
+                           interim_yr2=NULL) {
   
   # calculating the baseline sector value -----------------------------------
   
   baseline_sec_value <- consum_bau |> 
-    filter(year == (baseline_year), sector == target_sect) |> 
+    filter(year == (baseline_year_sr), sector == target_sector_sr) |> 
     pull(mt_plastic_bau) 
   
   
@@ -43,17 +43,17 @@ calc_consum_sr <- function(consum_bau,
       mutate(
         reduction_multiplier = case_when(
           # after target year is reached 
-          year > target_year ~ 1-target,
+          year > target_year_sr ~ 1-target_sr,
           # between interim target yr 2 and target year
-          year > interim_yr2 & year <= target_year ~ 1 - (interim_tar2 + ((target - interim_tar2)/ (target_year - interim_yr2)) * (year - interim_yr2)),
+          year > interim_yr2 & year <= target_year_sr~ 1 - (interim_tar2 + ((target_sr- interim_tar2)/ (target_year_sr- interim_yr2)) * (year - interim_yr2)),
           # between interim target yr 1 and 2 
           year > interim_yr1 & year <= interim_yr2 ~ 1 - (interim_tar1 + ((interim_tar2 - interim_tar1)/(interim_yr2 - interim_yr1)) * (year - interim_yr1)),
           # between implementation year and interim target yr1
-          year > implement_year & year <= interim_yr1 ~ 1 - (interim_tar1/ (interim_yr1 - implement_year)) * (year - implement_year),
+          year > implement_year_sr & year <= interim_yr1 ~ 1 - (interim_tar1/ (interim_yr1 - implement_year_sr)) * (year - implement_year_sr),
           # before implementation year 
-          year <= implement_year ~ 1
+          year <= implement_year_sr ~ 1
         )) |> 
-      mutate(mt_plastic_scenario = ifelse(sector == target_sect & year > implement_year, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
+      mutate(mt_plastic_scenario = ifelse(sector == target_sector_sr& year > implement_year_sr, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
       dplyr::select(year, sector, mt_plastic_scenario)
   }
   
@@ -63,12 +63,12 @@ calc_consum_sr <- function(consum_bau,
     consum_sr <- consum_bau |> 
       filter(sector != "all_sec") |> 
       mutate(reduction_multiplier = case_when (
-        year > target_year ~ 1-target,
-        year > implement_year & year <= target_year ~ (1 - target * (year - implement_year) / (target_year - implement_year)),
-        year <= implement_year ~ 1
+        year > target_year_sr~ 1-target_sr,
+        year > implement_year_sr & year <= target_year_sr~ (1 - target_sr* (year - implement_year_sr) / (target_year_sr- implement_year_sr)),
+        year <= implement_year_sr ~ 1
       )) |>
-      mutate(mt_plastic_scenario = ifelse(sector == target_sect & year > implement_year, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
-      dplyr::select(year, sector, mt_plastic_scenario)
+      mutate(mt_plastic_sr = ifelse(sector == target_sector_sr& year > implement_year_sr, baseline_sec_value * reduction_multiplier, mt_plastic_bau)) |> 
+      dplyr::select(year, sector, mt_plastic_sr)
     
   }
   
@@ -77,7 +77,7 @@ calc_consum_sr <- function(consum_bau,
     group_by(year) |> 
     summarize(
       sector = "all_sec",
-      mt_plastic_scenario = sum(mt_plastic_scenario),
+      mt_plastic_sr = sum(mt_plastic_sr), # switch mt_plastic_scenario to mt_plastic_sr to match outputs
       .groups = "drop")
   
   combine_consum <- consum_sr |> 

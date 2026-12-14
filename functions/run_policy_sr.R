@@ -19,12 +19,17 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
   
   # Consumption -------------------------------------------------------------
   consum_sr <- calc_consum_sr(
-    consum_bau,
-    target_year_sr,
-    target_sr,
-    target_sector_sr,
-    baseline_year_sr,
-    implement_year_sr
+    consum_bau = consum_bau,
+    target_year_sr = target_year_sr,
+    target_sr = target_sr,
+    target_sector_sr = target_sector_sr,
+    baseline_year_sr = baseline_year_sr,
+    implement_year_sr = implement_year_sr,
+    linear_model = TRUE
+   # interim_tar1=NULL,
+   # interim_yr1=NULL, 
+   # interim_tar2=NULL,
+   # interim_yr2=NULL
   )
   
   
