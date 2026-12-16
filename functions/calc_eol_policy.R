@@ -11,7 +11,7 @@
 
 
 
-calc_eol_policy <- function(target_year, implement_year, target_rr, wastegen, bau_eol, pcr_flows, incineration, r_yield = 0.7, target_sect, linear_model, interim_tar1, interim_yr1, interim_tar2, interim_yr2 ){ # added interim inputs 
+calc_eol_policy <- function(target_year, implement_year, target_rr, wastegen, bau_eol, pcr_flows, incineration, r_yield = 0.7, target_sect, linear_model, interim_tar1 = NULL , interim_yr1 = NULL , interim_tar2 = NULL , interim_yr2 = NULL ){ # added interim inputs 
   
   # comparison rate in 2050
   rate2050 <- bau_eol |> 

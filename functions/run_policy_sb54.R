@@ -60,7 +60,12 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
                               pcr_flows = pcr_flows_sb54,
                               incineration = incineration, 
                               r_yield = 0.7, 
-                              target_sect = target_sector)
+                              target_sect = target_sector,
+                              interim_tar1= 0.3,
+                              interim_yr1= 2028, 
+                              interim_tar2=0.4,
+                              interim_yr2= 2030,
+                              linear_model = FALSE)
   
 
   # Avoided Primary Production ----------------------------------------------  
