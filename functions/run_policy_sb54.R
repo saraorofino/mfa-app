@@ -8,10 +8,6 @@
 
 run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_rr_sect, lifetimes, emission_factors){
   
-  sr_yr1 <- 2027 + delay   # source reduction
-  sr_yr2 <- 2030 + delay
-  rr_yr1 <- 2028 + delay   # recycling rate
-  rr_yr2 <- 2030 + delay
   target_sr   <- 0.25
   target_rr <- 0.65
   implement_year <- 2026 # expected implement year hard coded. Model has 1 year lag between implement and impact 
@@ -25,11 +21,14 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
   target_year <- ifelse(is.null(input_target_year), expected_target_year, input_target_year)
 
 # delay 
-  delay <- target_year - expected_target_year #this should work out to zero for the initial run that way you don't need if statements for the interim years below, they should always be correct 
+  delay <- input_target_year - expected_target_year #this should work out to zero for the initial run that way you don't need if statements for the interim years below, they should always be correct 
   
   # add this delay amount to the interim targets
-  interim_yr1 <- 2027+ delay 
-  interim_yr2 <- 2030 + delay
+  
+  sr_yr1 <- 2027 + delay   # source reduction
+  sr_yr2 <- 2030 + delay
+  rr_yr1 <- 2028 + delay   # recycling rate
+  rr_yr2 <- 2030 + delay
   
 # Consumption -------------------------------------------------------------
 
@@ -51,9 +50,9 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
   implement_year_sr = implement_year,
   linear_model = FALSE,  # updated to include interim target inputs 
   interim_tar1= 0.1,
-  interim_yr1= 2027, 
+  interim_yr1= sr_yr1, 
   interim_tar2=0.2,
-  interim_yr2= 2030)
+  interim_yr2= sr_yr2)
   
   
 
@@ -78,9 +77,9 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
                               r_yield = 0.7, 
                               target_sect = target_sector,
                               interim_tar1= 0.3,
-                              interim_yr1= 2028, 
+                              interim_yr1= rr_yr1, 
                               interim_tar2=0.4,
-                              interim_yr2= 2030,
+                              interim_yr2= rr_yr2,
                               linear_model = FALSE)
   
 

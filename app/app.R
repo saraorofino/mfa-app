@@ -954,7 +954,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
       #    "Implementation Year:",
       #    choices = 2024:2050,
       #    selected = 2024),
-        selectInput("target_year_54", "Target Year:", choices = 2027:2050, selected = 2032),
+        selectInput("target_year_54", "Target Year:", choices = 2032:2050, selected = 2032),
         br(), 
         actionButton("run_sb54", "Model Policy", class = "btn-custom") 
       ),
