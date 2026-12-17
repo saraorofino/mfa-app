@@ -8,13 +8,29 @@
 
 run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_rr_sect, lifetimes, emission_factors){
   
+  sr_yr1 <- 2027 + delay   # source reduction
+  sr_yr2 <- 2030 + delay
+  rr_yr1 <- 2028 + delay   # recycling rate
+  rr_yr2 <- 2030 + delay
   target_sr   <- 0.25
   target_rr <- 0.65
-  implement_year <- params$implement_year_54 #assuming same implement year
-  target_year    <- params$target_year #assuming same target year 
+  implement_year <- 2026 # expected implement year hard coded. Model has 1 year lag between implement and impact 
+  input_target_year   <- params$target_year #assuming same target year 
+  expected_target_year <- 2032
   baseline_year_sr  <- 2023
   target_sector <- 'pack' #assuming all have same target sector
+  
+  
+# run the page with target year 2032
+  target_year <- ifelse(is.null(input_target_year), expected_target_year, input_target_year)
 
+# delay 
+  delay <- target_year - expected_target_year #this should work out to zero for the initial run that way you don't need if statements for the interim years below, they should always be correct 
+  
+  # add this delay amount to the interim targets
+  interim_yr1 <- 2027+ delay 
+  interim_yr2 <- 2030 + delay
+  
 # Consumption -------------------------------------------------------------
 
  # consum_sb54 <- calc_consum_sr( 

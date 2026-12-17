@@ -949,13 +949,12 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
     fluidRow(
       column(
         width = 3,
-        selectInput(
-          "implement_year_54",
-          "Implementation Year:",
-          choices = 2024:2050,
-          selected = 2024
-        ),
-        selectInput("target_year_54", "Target Year:", choices = 2025:2050, selected = 2032),
+      #  selectInput(
+     #     "implement_year_54",
+      #    "Implementation Year:",
+      #    choices = 2024:2050,
+      #    selected = 2024),
+        selectInput("target_year_54", "Target Year:", choices = 2027:2050, selected = 2032),
         br(), 
         actionButton("run_sb54", "Model Policy", class = "btn-custom") 
       ),
@@ -1855,9 +1854,10 @@ server <- function(input, output, session) {
   
   
   
-  sb54_results <- eventReactive(input$run_sb54, {
+  sb54_results <- reactive({ #EDITED EVENT Reactive to reactive
+    req(input$target_year_54) # EDITED NEW
     params_sb54 <- tibble(
-      implement_year_54 = as.numeric(input$implement_year_54),
+      #implement_year_54 = as.numeric(input$implement_year_54), EDITED
       target_year       = as.numeric(input$target_year_54)
     )
     
@@ -2016,7 +2016,7 @@ server <- function(input, output, session) {
     build_eol_comparison_data(bau_results()$eol_bau,
                               sb54_res$eol_sb54_data,
                               "SB54",
-                              input$implement_year_54)
+                              2026) # hard code implement year
   })
   
   output$sb54_eol_plot <- renderPlot({
@@ -2034,7 +2034,7 @@ server <- function(input, output, session) {
     #uses current build_consum_line_chart function to build the comparison between BAU and delayed/reactive sb54
     sb54_consum_line_chart <- build_consum_line_chart(consum_bau = consum_bau(),
                                                       scenario_data = sb54_results()$consum_sb54_data,
-                                                      implement_year = as.numeric(input$implement_year_54),
+                                                      implement_year = 2026,# as.numeric(input$implement_year_54) removed and hard coded year
                                                       scenario_label = "SB54 with Delays")
     
     #adding a third line with 'default' /non delayed sb54 values
