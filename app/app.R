@@ -985,7 +985,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
             "The bill intends to distinguish between avoidable and unavoidable yield losses in its recycling rate calculations. Since this is currently impossible due to insufficient data, recycling rate here is measured at the bale level, i.e., after collection losses, but before reprocessing losses."
           ),
          br(), h6(
-          "Use this tool to see how delays to this landmark legislation may impact the effectiveness of SB4 at reducing plastic production and waste."
+          "Use this tool to see how delays to this landmark legislation may impact the effectiveness of SB4 at reducing plastic production and waste. Change the target year to model delays. Interim targets are delayed by an equivalent amount."
         ), 
         ## Static SB 54 impacts ----------------------------------------------------
         
