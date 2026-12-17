@@ -41,7 +41,7 @@ run_policy_comp <- function(params_comp, bau_results, incineration, consum_bau, 
                                 target_year_sr=target_year_sr, 
                                 target_sr=policy_rate_sr, 
                                 target_sector_sr=target_sector_sr, 
-                                basline_year_sr=baseline_year_sr, 
+                                baseline_year_sr=baseline_year_sr, 
                                 implement_year_sr=implement_year_sr,
                                 linear_model=TRUE)
   
