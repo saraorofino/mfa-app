@@ -46,7 +46,8 @@ run_policy_rc <- function(params, bau_results, incineration, consum_bau, bau_rr_
                             pcr_flows = pcr_flows_rc,
                             incineration = incineration, 
                             r_yield = 0.7, 
-                            target_sect = target_sector_rc)
+                            target_sect = target_sector_rc,
+                            linear_model = TRUE) 
   
 
   # Avoided Primary Production ---------------------------------------------- 

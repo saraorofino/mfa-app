@@ -10,22 +10,49 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
   
   target_sr   <- 0.25
   target_rr <- 0.65
-  implement_year <- params$implement_year_54 #assuming same implement year
-  target_year    <- params$target_year #assuming same target year 
+  implement_year <- 2026 # expected implement year hard coded. Model has 1 year lag between implement and impact 
+  input_target_year   <- params$target_year #assuming same target year 
+  expected_target_year <- 2032
   baseline_year_sr  <- 2023
   target_sector <- 'pack' #assuming all have same target sector
+  
+  
+# run the page with target year 2032
+  target_year <- ifelse(is.null(input_target_year), expected_target_year, input_target_year)
 
-
+# delay 
+  delay <- input_target_year - expected_target_year #this should work out to zero for the initial run that way you don't need if statements for the interim years below, they should always be correct 
+  
+  # add this delay amount to the interim targets
+  
+  sr_yr1 <- 2027 + delay   # source reduction
+  sr_yr2 <- 2030 + delay
+  rr_yr1 <- 2028 + delay   # recycling rate
+  rr_yr2 <- 2030 + delay
+  
 # Consumption -------------------------------------------------------------
 
-  consum_sb54 <- calc_consum_sr(
-    consum_bau,
-    target_year,
-    target_sr,
-    target_sector,
-    baseline_year_sr,
-    implement_year
-  )
+ # consum_sb54 <- calc_consum_sr( 
+    #consum_bau,
+   # target_year,
+   # target_sr,
+  #  target_sector,
+  #  baseline_year_sr,
+  #  implement_year
+#  )
+  
+  consum_sb54  <- calc_consum_sr( # new inputs updated here to reflect function changes in calc_consum_sr
+  consum_bau = consum_bau, 
+  target_sr = target_sr, 
+  target_year_sr = target_year, 
+  target_sector_sr = target_sector,
+  baseline_year_sr = baseline_year_sr,
+  implement_year_sr = implement_year,
+  linear_model = FALSE,  # updated to include interim target inputs 
+  interim_tar1= 0.1,
+  interim_yr1= sr_yr1, 
+  interim_tar2=0.2,
+  interim_yr2= sr_yr2)
   
   
 
@@ -48,7 +75,12 @@ run_policy_sb54 <- function(params, bau_results, incineration, consum_bau, bau_r
                               pcr_flows = pcr_flows_sb54,
                               incineration = incineration, 
                               r_yield = 0.7, 
-                              target_sect = target_sector)
+                              target_sect = target_sector,
+                              interim_tar1= 0.3,
+                              interim_yr1= rr_yr1, 
+                              interim_tar2=0.4,
+                              interim_yr2= rr_yr2,
+                              linear_model = FALSE)
   
 
   # Avoided Primary Production ----------------------------------------------  

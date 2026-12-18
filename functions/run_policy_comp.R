@@ -37,12 +37,13 @@ run_policy_comp <- function(params_comp, bau_results, incineration, consum_bau, 
 # with recycled content
   
   
-  consum_comp <- calc_consum_sr(consum_bau, 
-                                target_year_sr, 
-                                policy_rate_sr, 
-                                target_sector_sr, 
-                                baseline_year_sr, 
-                                implement_year_sr)
+  consum_comp <- calc_consum_sr(consum_bau=consum_bau, 
+                                target_year_sr=target_year_sr, 
+                                target_sr=policy_rate_sr, 
+                                target_sector_sr=target_sector_sr, 
+                                baseline_year_sr=baseline_year_sr, 
+                                implement_year_sr=implement_year_sr,
+                                linear_model=TRUE)
   
   rc_perc_comp <- calc_rc_perc(consum=consum_comp, 
                                target_rc=policy_rate_rc, 
@@ -79,7 +80,8 @@ eol_comp <- calc_eol_policy(target_year = target_year_rr,
                             pcr_flows = pcr_flows_comp,
                             incineration = incineration, 
                             r_yield = 0.7, 
-                            target_sect = target_sector_rr) #using rr for targets, as implement, target year used for recycling calculations
+                            target_sect = target_sector_rr,
+                            linear_model=TRUE) #using rr for targets, as implement, target year used for recycling calculations
 
 # Avoided Primary Production ----------------------------------------------  
 
@@ -124,7 +126,7 @@ consum_comp_summary <- consum_comp |>
   filter(sector == 'all_sec') |>
   filter(year > implement_year_sr) 
 
-total_consumption_comp <-  sum(consum_comp_summary$mt_plastic_policy)
+total_consumption_comp <-  sum(consum_comp_summary$mt_plastic_sr)
 
 #avoided primary production                                                 
 total_avoid_prod_comp <- avoid_prod_comp$total_avoid_prod

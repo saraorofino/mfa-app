@@ -325,8 +325,8 @@ ui <- page_navbar(
     br(), 
     h5("The model assesses three policy strategies, both separately and combined:", tags$strong("source reduction, recycling rate, and recycled content mandates.")),
     br(), br(),
-    a(href = "https://www.scienceforconservation.org/assets/downloads/CA_Plastic_Use_TNC_2025.pdf",
-      target = "_blank", class = "btn btn-custom ", "For detailed methodology, read the full report here.")),
+    a(href = "https://doi.org/10.1016/j.resconrec.2026.109248",
+      target = "_blank", class = "btn btn-custom ", "For detailed methodology, read the manuscript here.")),
   
   ## The Problem  ------------------------------------------------------------
   
@@ -901,7 +901,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
         br(),
         ### Combined Summary ----------------------
         
-        h2("Recycled Content Intervention Summary"),
+        h2("Intervention Summary"),
         layout_columns( 
           style = "border-radius: 12px; padding: 20px; border:4px solid black; height: 250px; margin: 0 auto;",
           div(class = "text-center",
@@ -949,13 +949,12 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
     fluidRow(
       column(
         width = 3,
-        selectInput(
-          "implement_year_54",
-          "Implementation Year:",
-          choices = 2024:2050,
-          selected = 2024
-        ),
-        selectInput("target_year_54", "Target Year:", choices = 2025:2050, selected = 2032),
+      #  selectInput(
+     #     "implement_year_54",
+      #    "Implementation Year:",
+      #    choices = 2024:2050,
+      #    selected = 2024),
+        selectInput("target_year_54", "Target Year:", choices = 2032:2050, selected = 2032),
         br(), 
         actionButton("run_sb54", "Model Policy", class = "btn-custom") 
       ),
@@ -969,6 +968,12 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
               "Mandates a 25% source reduction relative to the 2023 baseline year and a 65% recycling rate, for packaging by 2032."
             ),
             tags$li(
+              "Interim targets for source reduction: 10% by 2027 and 20% by 2030."
+            ),
+            tags$li(
+              "Interim targets for recycling rate: 30% by 2028 and 40% by 2030."
+            ),
+            tags$li(
               "Protects and restores lands, waters and communities most impacted by plastic pollution by requiring producers to pay $5 billion into an environmental mitigation fund."
             ),
             tags$li(
@@ -980,11 +985,11 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
             "The bill intends to distinguish between avoidable and unavoidable yield losses in its recycling rate calculations. Since this is currently impossible due to insufficient data, recycling rate here is measured at the bale level, i.e., after collection losses, but before reprocessing losses."
           ),
          br(), h6(
-          "Use this tool to see how delays to this landmark legislation may impact the effectiveness of SB4 at reducing plastic production and waste."
+          "Use this tool to see how delays in reaching the targets may impact the overall effectiveness of SB 54 at reducing plastic production and waste. Change the target year to model delays. Interim targets are delayed by an equivalent amount."
         ), 
         ## Static SB 54 impacts ----------------------------------------------------
         
-        h2(("Projected Impacts from CA SB54")),
+        h2(("Projected Impacts from CA SB 54")),
         
         layout_columns(
           div(
@@ -1213,9 +1218,9 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
   nav_panel(
     "About",
     h2("Plastic Policy Imact Model"),
-    h6("An app for comparing plastic policy impacts based on the ", a(href = " https://www.scienceforconservation.org/assets/downloads/CA_Plastic_Use_TNC_2025.pdf", target = "_blank", "Geyer et al. (2025)."), "model without running code."),
-    h4( "Report citation"),
-    h6("Roland Geyer, Sara Orofino, Eleanor Thomas, and Darcy Bradley (2025) Policy is Essential to Curb Plastic Pollution: The example of California’s Senate Bill 54. The Nature Conservancy, San Francisco, California, USA."),
+    h6("An app for comparing plastic policy impacts based on the ", a(href = "https://doi.org/10.1016/j.resconrec.2026.109248", target = "_blank", "Geyer et al. (2027)."), "model without running code."),
+    h4( "Manuscript citation"),
+    h6("Roland Geyer, Sara Orofino, Eleanor Thomas, and Darcy Bradley (2027) Policy is essential to curb plastic pollution: the example of California’s Senate Bill 54. *Resources, Conservation & Recycling, 328* 109248. https://doi.org/10.1016/j.resconrec.2026.109248"),
     br(),
     h4( "What this app compares"),
     h6("Plastic Policy Impact Model is the first state-level, time-dependent material flow analysis (MFA) of plastics.  It draws upon the EPA’s state-level environmentally extended input out models to estimate plastic consumption, waste generation, and waste management across major plastic use sectors from 2012-2020. A hindcast and forecast projection are used to construct a complete time series of sector-level plastic consumption, waste generation, and waste management from 1950-2050 which serves as the business as usual (BAU) scenario. This app enables users to simulate possible policy outcomes from sector-level interventions relative to BAU. It is a policy planning aid to conceptualize potential impacts."),
@@ -1232,7 +1237,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
     ),
     br(),
     h4("Code"),
-    h6( "This app: https://github.com/saraorofino/ca-mfa"),
+    h6( "This app: https://github.com/saraorofino/mfa-app"),
     h4( "Collaborators"),
     h6("This app was made by the", a(href = " https://bren.ucsb.edu/undergrad-mentoring/bren-environmental-leadership-bel-program", target = "_blank", "UCSB Bren Environmental Leadership Fellowship (BEL)"),
     "recipients",
@@ -1244,7 +1249,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
     h6(
       tags$ol(
         style = "margin-left: 20px;",
-        tags$li("Geyer, Roland, Jenna R. Jambeck, and Kara Lavender Law. “Production, Use, and Fate of All Plastics Ever Made.” Science Advances 3, no. 7 (2017): e1700782. https://doi.org/10.1126/sciadv.1700782."),
+        tags$li("Geyer, R., Jambeck, J.R., and Law, K.L. “Production, Use, and Fate of All Plastics Ever Made.” Science Advances 3, no. 7 (2017): e1700782. https://doi.org/10.1126/sciadv.1700782"),
         tags$li("Landrigan, P.J., et al, 2023. The Minderoo-Monaco Commission on Plastics and Human Health. Annals of Global Health 89, 23. https://doi.org/10.5334/aogh.4056"),
         tags$li("Verma, R., Vinoda, K.S., Papireddy, M., Gowda, A.N.S., 2016. Toxic Pollutants from Plastic Waste - A Review. Procedia Environmental Sciences, Waste Management for Resource Utilisation 35, 701–708. https://doi.org/10.1016/j.proenv.2016.07.069"),
         tags$li("Jenner, Lauren C., et al. “Detection of microplastics in human lung tissue using μFTIR spectroscopy.” Science of the Total Environment 831 (2022): 154907."),
@@ -1849,9 +1854,10 @@ server <- function(input, output, session) {
   
   
   
-  sb54_results <- eventReactive(input$run_sb54, {
+  sb54_results <- reactive({ #EDITED EVENT Reactive to reactive
+    req(input$target_year_54) # EDITED NEW
     params_sb54 <- tibble(
-      implement_year_54 = as.numeric(input$implement_year_54),
+      #implement_year_54 = as.numeric(input$implement_year_54), EDITED
       target_year       = as.numeric(input$target_year_54)
     )
     
@@ -2010,7 +2016,7 @@ server <- function(input, output, session) {
     build_eol_comparison_data(bau_results()$eol_bau,
                               sb54_res$eol_sb54_data,
                               "SB54",
-                              input$implement_year_54)
+                              2026) # hard code implement year
   })
   
   output$sb54_eol_plot <- renderPlot({
@@ -2028,7 +2034,7 @@ server <- function(input, output, session) {
     #uses current build_consum_line_chart function to build the comparison between BAU and delayed/reactive sb54
     sb54_consum_line_chart <- build_consum_line_chart(consum_bau = consum_bau(),
                                                       scenario_data = sb54_results()$consum_sb54_data,
-                                                      implement_year = as.numeric(input$implement_year_54),
+                                                      implement_year = 2026,# as.numeric(input$implement_year_54) removed and hard coded year
                                                       scenario_label = "SB54 with Delays")
     
     #adding a third line with 'default' /non delayed sb54 values

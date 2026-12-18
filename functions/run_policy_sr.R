@@ -19,12 +19,13 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
   
   # Consumption -------------------------------------------------------------
   consum_sr <- calc_consum_sr(
-    consum_bau,
-    target_year_sr,
-    target_sr,
-    target_sector_sr,
-    baseline_year_sr,
-    implement_year_sr
+    consum_bau = consum_bau,
+    target_year_sr = target_year_sr,
+    target_sr = target_sr,
+    target_sector_sr = target_sector_sr,
+    baseline_year_sr = baseline_year_sr,
+    implement_year_sr = implement_year_sr,
+    linear_model = TRUE
   )
   
   
@@ -46,7 +47,8 @@ run_policy_sr <- function(params, bau_results, incineration, consum_bau, bau_rr_
                   pcr_flows = pcr_flows_sr,
                   incineration = incineration, 
                   r_yield = 0.7, 
-                  target_sect = target_sector_sr)
+                  target_sect = target_sector_sr,
+                  linear_model = TRUE)
   
   # Avoided Primary Production ----------------------------------------------  
   secondary_impacts_sr <- calc_secondary_impacts(pcr_flows = pcr_flows_sr,
