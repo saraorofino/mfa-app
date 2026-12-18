@@ -126,7 +126,7 @@ consum_comp_summary <- consum_comp |>
   filter(sector == 'all_sec') |>
   filter(year > implement_year_sr) 
 
-total_consumption_comp <-  sum(consum_comp_summary$mt_plastic_policy)
+total_consumption_comp <-  sum(consum_comp_summary$mt_plastic_sr)
 
 #avoided primary production                                                 
 total_avoid_prod_comp <- avoid_prod_comp$total_avoid_prod

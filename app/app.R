@@ -901,7 +901,7 @@ h6("The reduction is modeled as a linear decrease in the volume of plastic consu
         br(),
         ### Combined Summary ----------------------
         
-        h2("Recycled Content Intervention Summary"),
+        h2("Intervention Summary"),
         layout_columns( 
           style = "border-radius: 12px; padding: 20px; border:4px solid black; height: 250px; margin: 0 auto;",
           div(class = "text-center",
